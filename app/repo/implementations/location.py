@@ -5,7 +5,7 @@ from typing import Any
 from sqlalchemy import select
 
 from app.models.location import Location
-from app.repo.base import BaseRepository
+from app.repo.implementations.base import BaseRepository
 
 
 class LocationRepository(BaseRepository[Location]):

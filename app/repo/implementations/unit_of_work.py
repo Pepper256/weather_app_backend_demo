@@ -6,9 +6,9 @@ from types import TracebackType
 from sqlalchemy.orm import Session
 
 from app.db.session import SessionLocal
-from app.repo.daily_weather import DailyWeatherRepository
-from app.repo.location import LocationRepository
-from app.repo.weather import WeatherRepository
+from app.repo.implementations.daily_weather import DailyWeatherRepository
+from app.repo.implementations.location import LocationRepository
+from app.repo.implementations.weather import WeatherRepository
 
 
 class SqlAlchemyUnitOfWork:

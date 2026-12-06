@@ -1,4 +1,58 @@
-# weather_app_backend_demo
+# Weather App Backend Demo
+
+## Description
+
+This project is coded for Product Manager Accelerator.
+
+### About the company
+
+The Product Manager Accelerator Program is designed to support PM professionals through every stage of their careers. From students looking for entry-level jobs to Directors looking to take on a leadership role, our program has helped over hundreds of students fulfill their career aspirations.
+
+Our Product Manager Accelerator community are ambitious and committed. Through our program they have learnt, honed and developed new PM and leadership skills, giving them a strong foundation for their future endeavors.
+
+Here are the examples of services we offer. Check out our website (link under my profile) to learn more about our services.
+
+🚀 PMA Pro
+End-to-end product manager job hunting program that helps you master FAANG-level Product Management skills, conduct unlimited mock interviews, and gain job referrals through our largest alumni network. 25% of our offers came from tier 1 companies and get paid as high as $800K/year. 
+
+🚀 AI PM Bootcamp
+Gain hands-on AI Product Management skills by building a real-life AI product with a team of AI Engineers, data scientists, and designers. We will also help you launch your product with real user engagement using our 100,000+ PM community and social media channels. 
+
+🚀 PMA Power Skills
+Designed for existing product managers to sharpen their product management skills, leadership skills, and executive presentation skills
+
+🚀 PMA Leader
+We help you accelerate your product management career, get promoted to Director and product executive levels, and win in the board room. 
+
+🚀 1:1 Resume Review
+We help you rewrite your killer product manager resume to stand out from the crowd, with an interview guarantee.Get started by using our FREE killer PM resume template used by over 14,000 product managers. https://www.drnancyli.com/pmresume
+
+🚀 We also published over 500+ free training and courses. Please go to my YouTube channel https://www.youtube.com/c/drnancyli and Instagram @drnancyli to start learning for free today.
+
+Website
+https://www.pmaccelerator.io/
+
+Phone
++19548891063Phone number is +19548891063
+
+Industry
+E-Learning Providers
+
+Company size
+2-10 employees
+
+180 associated members LinkedIn members who’ve listed Product Manager Accelerator as their current workplace on their profile.
+
+Headquarters
+Boston, MA
+
+Founded
+2020
+
+Specialties
+Product Management, Product Manager, Product Management Training, Product Management Certification, Product Lead, Product Executive, Associate Product Manager, product management coaching, product manager resume, Product Management Interview, VP of Product, Director of Product, Chief Product Officer, and AI Product Management
+
+## Requirements
 What We’re Looking For: 
 
 This section will focus on persistence with CRUD functionality as well as API calls and error handling. The more functionalities are in your code the greater the credibility of your submission. 
@@ -52,6 +106,19 @@ Have a requirements file show which libraries/packages need to be installed
 Share a short demo video explanation of your project. Provide a recorded screen sharing and also 1-2min demo showing & explaining both the code and output results based on above requirements. Share a viewable URL of the demo video in your submission.  (can be hosted on Google drive or YT, or Vimeo, etc..)
  
 The weather app should include your name and an informational details which provides a description of the PM Accelerator (our LinkedIn page: Product Manager Accelerator has our company’s description).
+
+## Running
+
+1. copy .env.example and rename to .env
+
+2. fill in the relevant fields
+
+3. start the backend with the following command
+
+
+```
+uvicorn app.main:app --reload --port 8000
+```
 
 ## User story
 
@@ -146,7 +213,12 @@ export:
 
 GET /api/v1/exports/daily-weathers?format=...&location_id=...&start_date=...&end_date=...
 
-# Status code
+
+other:
+
+GET /api/v1/youtube/videos?query=...&location=...&max_videos=...   return the youtube videos based on given location
+
+## Status code
 
 200 ok
 201 created

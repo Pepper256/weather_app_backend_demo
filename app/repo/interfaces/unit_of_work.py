@@ -3,9 +3,9 @@ from __future__ import annotations
 from types import TracebackType
 from typing import Protocol
 
-from app.repo.daily_weather_interfaces import DailyWeatherRepository
-from app.repo.location_interfaces import LocationRepository
-from app.repo.weather_interfaces import WeatherRepository
+from app.repo.interfaces.daily_weather import DailyWeatherRepository
+from app.repo.interfaces.location import LocationRepository
+from app.repo.interfaces.weather import WeatherRepository
 
 
 class UnitOfWork(Protocol):

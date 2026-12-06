@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from app.repo.unit_of_work_interfaces import UnitOfWork
+from app.repo.interfaces.unit_of_work import UnitOfWork
 
 
 class BaseService:

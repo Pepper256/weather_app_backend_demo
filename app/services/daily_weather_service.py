@@ -10,7 +10,7 @@ import requests
 from app.models.daily_weather import DailyWeather
 from app.models.location import Location
 from app.models.weather import Weather
-from app.repo.unit_of_work_interfaces import UnitOfWork
+from app.repo.interfaces.unit_of_work import UnitOfWork
 from app.schema import (
     DailyWeatherOutput,
     DailyWeatherUpdate,

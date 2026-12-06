@@ -224,6 +224,7 @@ __marimo__/
 
 # sqlite
 *.sqlite
+*.db
 
 # environment
 .env

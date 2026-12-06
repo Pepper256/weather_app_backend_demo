@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from app.models.location import Location
-from app.repo.unit_of_work_interfaces import UnitOfWork
+from app.repo.interfaces.unit_of_work import UnitOfWork
 from app.services.base import BaseService
 from app.services.errors import (
     NotFoundError,

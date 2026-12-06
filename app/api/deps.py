@@ -3,9 +3,14 @@ from typing import Annotated
 
 from fastapi import Depends
 
-from app.repo.unit_of_work_interfaces import UnitOfWork
-from app.repo.uow import SqlAlchemyUnitOfWork
-from app.services import DailyWeatherService, ExportService, LocationService
+from app.repo.implementations.unit_of_work import SqlAlchemyUnitOfWork
+from app.repo.interfaces.unit_of_work import UnitOfWork
+from app.services import (
+    DailyWeatherService,
+    ExportService,
+    LocationService,
+    YoutubeService,
+)
 
 
 def get_uow() -> Iterator[UnitOfWork]:
@@ -28,9 +33,14 @@ def get_export_service(uow: UowDep) -> ExportService:
     return ExportService(uow)
 
 
+def get_youtube_service(uow: UowDep) -> YoutubeService:
+    return YoutubeService(uow)
+
+
 LocationServiceDep = Annotated[LocationService, Depends(get_location_service)]
 DailyWeatherServiceDep = Annotated[
     DailyWeatherService,
     Depends(get_daily_weather_service),
 ]
 ExportServiceDep = Annotated[ExportService, Depends(get_export_service)]
+YoutubeServiceDep = Annotated[YoutubeService, Depends(get_youtube_service)]

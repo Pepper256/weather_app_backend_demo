@@ -7,7 +7,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import selectinload
 
 from app.models.daily_weather import DailyWeather
-from app.repo.base import BaseRepository
+from app.repo.implementations.base import BaseRepository
 
 
 class DailyWeatherRepository(BaseRepository[DailyWeather]):

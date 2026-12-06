@@ -10,6 +10,10 @@ from app.schema.weather import (
     WeatherOutput,
     WeatherQueryInput,
 )
+from app.schema.youtube_video import (
+    YoutubeVideoOutput,
+    YoutubeVideoQueryOutput,
+)
 
 __all__ = [
     "DailyWeatherOutput",
@@ -20,4 +24,6 @@ __all__ = [
     "WeatherOutput",
     "WeatherQueryInput",
     "WeatherQueryOutput",
+    "YoutubeVideoOutput",
+    "YoutubeVideoQueryOutput",
 ]

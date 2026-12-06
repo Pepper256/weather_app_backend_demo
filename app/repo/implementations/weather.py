@@ -6,7 +6,7 @@ from typing import Any
 from sqlalchemy import delete, select
 
 from app.models.weather import Weather
-from app.repo.base import BaseRepository
+from app.repo.implementations.base import BaseRepository
 
 
 class WeatherRepository(BaseRepository[Weather]):
