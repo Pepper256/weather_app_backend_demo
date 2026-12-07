@@ -1,8 +1,8 @@
 from __future__ import annotations
 
 import math
+from datetime import UTC, datetime
 from numbers import Real
-from typing import Any, Callable
 
 import timezonefinder as tf
 from geopy.exc import (
@@ -18,7 +18,10 @@ from geopy.exc import (
 )
 from geopy.geocoders import Nominatim
 
+from app.core.logging import get_logger
+
 geolocator = Nominatim(user_agent="geocoder_weather_app")
+logger = get_logger(__name__)
 
 GEOCODER_UNAVAILABLE_ERRORS = (
     GeocoderUnavailable,
@@ -35,22 +38,6 @@ class LocationUtil:
     """Geocoding and coordinate-based location helpers."""
 
     @staticmethod
-    def _call_geocoder(
-        operation: Callable[..., Any],
-        *args: Any,
-        **kwargs: Any,
-    ) -> Any:
-        """Run a geopy call and translate its errors into stable exceptions."""
-        try:
-            return operation(*args, **kwargs)
-        except GeocoderTimedOut as exc:
-            raise TimeoutError("Geocoding request timed out") from exc
-        except GeocoderQueryError as exc:
-            raise ValueError("Invalid geocoding query") from exc
-        except GEOCODER_UNAVAILABLE_ERRORS as exc:
-            raise ConnectionError("Geocoding service is unavailable") from exc
-
-    @staticmethod
     def _validate_coordinates(latitude: float, longitude: float) -> None:
         if (
             not isinstance(latitude, Real)
@@ -58,6 +45,10 @@ class LocationUtil:
             or not math.isfinite(latitude)
             or not -90 <= latitude <= 90
         ):
+            logger.error(
+                "[error] function: _validate_coordinates, time: %s",
+                datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            )
             raise ValueError("Invalid latitude")
         if (
             not isinstance(longitude, Real)
@@ -65,15 +56,43 @@ class LocationUtil:
             or not math.isfinite(longitude)
             or not -180 <= longitude <= 180
         ):
+            logger.error(
+                "[error] function: _validate_coordinates, time: %s",
+                datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            )
             raise ValueError("Invalid longitude")
 
     @classmethod
     def get_latitude_longitude(cls, address: str) -> tuple[float, float] | None:
         """Return (latitude, longitude), or None when the address is unknown."""
         if not isinstance(address, str) or not address.strip():
+            logger.error(
+                "[error] function: get_latitude_longitude, time: %s",
+                datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            )
             raise ValueError("Address cannot be empty")
 
-        location = cls._call_geocoder(geolocator.geocode, address.strip())
+        try:
+            location = geolocator.geocode(address.strip())
+        except GeocoderTimedOut as exc:
+            logger.error(
+                "[error] function: get_latitude_longitude, time: %s",
+                datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            )
+            raise TimeoutError("Geocoding request timed out") from exc
+        except GeocoderQueryError as exc:
+            logger.error(
+                "[error] function: get_latitude_longitude, time: %s",
+                datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            )
+            raise ValueError("Invalid geocoding query") from exc
+        except GEOCODER_UNAVAILABLE_ERRORS as exc:
+            logger.error(
+                "[error] function: get_latitude_longitude, time: %s",
+                datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            )
+            raise ConnectionError("Geocoding service is unavailable") from exc
+
         if location is None:
             return None
 
@@ -86,10 +105,27 @@ class LocationUtil:
         """Return the display address for a coordinate, if one exists."""
         cls._validate_coordinates(latitude, longitude)
 
-        location = cls._call_geocoder(
-            geolocator.reverse,
-            (latitude, longitude),
-        )
+        try:
+            location = geolocator.reverse((latitude, longitude))
+        except GeocoderTimedOut as exc:
+            logger.error(
+                "[error] function: get_address, time: %s",
+                datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            )
+            raise TimeoutError("Geocoding request timed out") from exc
+        except GeocoderQueryError as exc:
+            logger.error(
+                "[error] function: get_address, time: %s",
+                datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            )
+            raise ValueError("Invalid geocoding query") from exc
+        except GEOCODER_UNAVAILABLE_ERRORS as exc:
+            logger.error(
+                "[error] function: get_address, time: %s",
+                datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            )
+            raise ConnectionError("Geocoding service is unavailable") from exc
+
         if location is None:
             return None
         return location.address or None
@@ -109,11 +145,30 @@ class LocationUtil:
         """Return the postal code for a coordinate, if Nominatim provides one."""
         cls._validate_coordinates(latitude, longitude)
 
-        location = cls._call_geocoder(
-            geolocator.reverse,
-            (latitude, longitude),
-            addressdetails=True,
-        )
+        try:
+            location = geolocator.reverse(
+                (latitude, longitude),
+                addressdetails=True,
+            )
+        except GeocoderTimedOut as exc:
+            logger.error(
+                "[error] function: get_postal_code_from_coord, time: %s",
+                datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            )
+            raise TimeoutError("Geocoding request timed out") from exc
+        except GeocoderQueryError as exc:
+            logger.error(
+                "[error] function: get_postal_code_from_coord, time: %s",
+                datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            )
+            raise ValueError("Invalid geocoding query") from exc
+        except GEOCODER_UNAVAILABLE_ERRORS as exc:
+            logger.error(
+                "[error] function: get_postal_code_from_coord, time: %s",
+                datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            )
+            raise ConnectionError("Geocoding service is unavailable") from exc
+
         if location is None:
             return None
 

@@ -4,7 +4,7 @@ import csv
 import io
 import json
 from dataclasses import dataclass
-from datetime import date, datetime, timezone
+from datetime import UTC, date, datetime, timezone
 from xml.etree import ElementTree as ET
 
 from reportlab.lib import colors
@@ -21,12 +21,14 @@ from reportlab.platypus import (
     TableStyle,
 )
 
+from app.core.logging import get_logger
 from app.repo.interfaces.unit_of_work import UnitOfWork
 from app.schema import DailyWeatherOutput, ExportFormat
 from app.services.base import BaseService
 from app.services.errors import ValidationError
 
 PDF_FONT = "STSong-Light"
+logger = get_logger(__name__)
 
 
 @dataclass(frozen=True)
@@ -76,6 +78,10 @@ class ExportService(BaseService):
             content = self._to_pdf(days)
             media_type = "application/pdf"
         else:
+            logger.error(
+                "[error] function: export_daily_weather, time: %s",
+                datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            )
             raise ValidationError(f"Unsupported export format: {export_format}")
 
         timestamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")

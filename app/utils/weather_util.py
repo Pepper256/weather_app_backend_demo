@@ -4,8 +4,10 @@ from .location_util import LocationUtil
 import openmeteo_requests
 import pandas as pd
 import requests_cache
-from datetime import datetime
+from datetime import UTC, datetime
 from retry_requests import retry
+
+from app.core.logging import get_logger
 
 
 URL = "https://api.open-meteo.com/v1/forecast"
@@ -17,6 +19,8 @@ HOURLY_HISTORICAL = ["temperature_2m", "weather_code"]
 EXPIRE_AFTER = 3600
 RETRIES = 5
 BACKOF_FACTOR = 0.2
+
+logger = get_logger(__name__)
 
 cache_session = requests_cache.CachedSession('.cache', expire_after = EXPIRE_AFTER)
 retry_session = retry(cache_session, retries = RETRIES, backoff_factor = BACKOF_FACTOR)
@@ -92,6 +96,10 @@ class WeatherUtil:
             This dataframe contains columns date and temperature_2m
         """
         if forcast_days > 16 or forcast_days < 1:
+            logger.error(
+                "[error] function: query_location_weather, time: %s",
+                datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            )
             raise ValueError("forcast_days must between 1 and 16")
         
         # by open meteo api doc
@@ -102,8 +110,15 @@ class WeatherUtil:
             "timezone": "auto",
             "forecast_days": forcast_days,
         }
-        responses = openmeteo.weather_api(URL, params = params)
-        response = responses[0]
+        try:
+            responses = openmeteo.weather_api(URL, params = params)
+            response = responses[0]
+        except Exception:
+            logger.error(
+                "[error] function: query_location_weather, time: %s",
+                datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            )
+            raise
         
         hourly = response.Hourly()
         hourly_temperature_2m = hourly.Variables(0).ValuesAsNumpy()
@@ -151,6 +166,10 @@ class WeatherUtil:
         st = datetime.strptime(start_date, "%Y-%m-%d").date()
         et = datetime.strptime(end_date, "%Y-%m-%d").date()
         if st > et:
+            logger.error(
+                "[error] function: query_location_weather_dated, time: %s",
+                datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            )
             raise ValueError("start_time must be smaller than end_time")
         
         # by open meteo api doc
@@ -162,8 +181,18 @@ class WeatherUtil:
             "hourly": HOURLY_HISTORICAL,
             "timezone": "auto"
         }
-        responses = openmeteo.weather_api(URL_HISTORICAL, params = params)
-        response = responses[0]
+        
+        logger.debug(f"[debug] query_location_weather_dated, params: {params}")
+        
+        try:
+            responses = openmeteo.weather_api(URL_HISTORICAL, params = params)
+            response = responses[0]
+        except Exception:
+            logger.error(
+                "[error] function: query_location_weather_dated, time: %s",
+                datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            )
+            raise
         
         hourly = response.Hourly()
 

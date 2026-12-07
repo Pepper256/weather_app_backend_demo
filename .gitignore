@@ -228,3 +228,6 @@ __marimo__/
 
 # environment
 .env
+
+# logs
+resources/logs/

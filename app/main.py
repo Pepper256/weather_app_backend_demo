@@ -1,7 +1,8 @@
 from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
+from datetime import UTC, datetime
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.exception_handlers import (
@@ -9,17 +10,24 @@ from app.api.exception_handlers import (
     service_error_handler,
 )
 from app.api.v1.router import api_router
+from app.core.logging import configure_logging, get_logger
 from app.db.init_db import init_db
 from app.db.session import dispose_engine
 from app.services.errors import ServiceError
 
 
+configure_logging()
+logger = get_logger(__name__)
+
+
 @asynccontextmanager
 async def lifespan(_app: FastAPI) -> AsyncGenerator[None]:
+    logger.info("Application startup")
     init_db()
     try:
         yield
     finally:
+        logger.info("Application shutdown")
         dispose_engine()
 
 
@@ -51,9 +59,20 @@ app.add_exception_handler(NotImplementedError, not_implemented_handler)
 
 
 @app.get("/", include_in_schema=False)
-def root() -> dict[str, str]:
-    return {
+def root(request: Request) -> dict[str, str]:
+    logger.info(
+        "[info] Service access, url: %s, root endpoint, time: %s",
+        request.url.path,
+        datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
+    )
+    response = {
         "message": "Weather App Backend",
         "docs": "/docs",
         "health": "/api/v1/health",
     }
+    logger.info(
+        "[info] Service success, url: %s, time: %s",
+        request.url.path,
+        datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
+    )
+    return response

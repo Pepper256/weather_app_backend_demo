@@ -1,12 +1,13 @@
 from __future__ import annotations
 
-from datetime import date as date_type
+from datetime import UTC, date as date_type
 from datetime import datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 
 import pandas as pd
 import requests
 
+from app.core.logging import get_logger
 from app.models.daily_weather import DailyWeather
 from app.models.location import Location
 from app.models.weather import Weather
@@ -29,6 +30,9 @@ from app.services.errors import (
     ValidationError,
 )
 from app.utils.weather_util import WeatherUtil
+
+
+logger = get_logger(__name__)
 
 
 class DailyWeatherService(BaseService):
@@ -64,6 +68,10 @@ class DailyWeatherService(BaseService):
         """Return one daily row with its hourly weather rows."""
         daily = self.daily_weathers.get_with_events(daily_weather_id)
         if daily is None:
+            logger.error(
+                "[error] function: get_daily_weather, time: %s",
+                datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            )
             raise NotFoundError(
                 f"Daily weather {daily_weather_id} was not found"
             )
@@ -76,6 +84,10 @@ class DailyWeatherService(BaseService):
     ) -> WeatherOutput:
         """Return the hourly weather row matching current_time's hour."""
         if current_time.tzinfo is None or current_time.utcoffset() is None:
+            logger.error(
+                "[error] function: get_current_weather, time: %s",
+                datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            )
             raise ValidationError("current_time must be timezone-aware")
 
         location = self.cache.resolve_location(location_query)
@@ -113,6 +125,10 @@ class DailyWeatherService(BaseService):
                 )
 
         if hourly is None:
+            logger.error(
+                "[error] function: get_current_weather, time: %s",
+                datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            )
             raise NotFoundError(
                 "No hourly weather found for "
                 f"{location_query} at {hour_start.isoformat()}"
@@ -126,6 +142,10 @@ class DailyWeatherService(BaseService):
     ) -> DailyWeatherOutput:
         """Return the daily row for current_time's local date."""
         if current_time.tzinfo is None or current_time.utcoffset() is None:
+            logger.error(
+                "[error] function: get_today_weather, time: %s",
+                datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            )
             raise ValidationError("current_time must be timezone-aware")
 
         location = self.cache.resolve_location(location_query)
@@ -145,6 +165,10 @@ class DailyWeatherService(BaseService):
             )
 
         if daily is None:
+            logger.error(
+                "[error] function: get_today_weather, time: %s",
+                datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            )
             raise NotFoundError(
                 f"No daily weather found for {location_query} on {local_date}"
             )
@@ -154,6 +178,10 @@ class DailyWeatherService(BaseService):
 
         loaded = self.daily_weathers.get_with_events(daily.daily_weather_id)
         if loaded is None:
+            logger.error(
+                "[error] function: get_today_weather, time: %s",
+                datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            )
             raise NotFoundError(
                 f"No daily weather found for {location_query} on {local_date}"
             )
@@ -198,6 +226,10 @@ class DailyWeatherService(BaseService):
         """Correct stored daily values."""
         daily = self.daily_weathers.get(daily_weather_id)
         if daily is None:
+            logger.error(
+                "[error] function: update_daily_weather, time: %s",
+                datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            )
             raise NotFoundError(
                 f"Daily weather {daily_weather_id} was not found"
             )
@@ -208,6 +240,10 @@ class DailyWeatherService(BaseService):
             if value is not None
         }
         if not updates:
+            logger.error(
+                "[error] function: update_daily_weather, time: %s",
+                datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            )
             raise ValidationError("No fields were provided for update")
 
         highest = updates.get(
@@ -219,6 +255,10 @@ class DailyWeatherService(BaseService):
             daily.lowest_temperature,
         )
         if highest < lowest:
+            logger.error(
+                "[error] function: update_daily_weather, time: %s",
+                datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            )
             raise ValidationError(
                 "highest_temperature must be greater than or equal to "
                 "lowest_temperature"
@@ -227,6 +267,10 @@ class DailyWeatherService(BaseService):
         self.daily_weathers.update(daily, **updates)
         updated = self.daily_weathers.get_with_events(daily_weather_id)
         if updated is None:
+            logger.error(
+                "[error] function: update_daily_weather, time: %s",
+                datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            )
             raise NotFoundError(
                 f"Daily weather {daily_weather_id} was not found"
             )
@@ -236,6 +280,10 @@ class DailyWeatherService(BaseService):
         """Delete a daily row; hourly rows cascade."""
         daily = self.daily_weathers.get(daily_weather_id)
         if daily is None:
+            logger.error(
+                "[error] function: delete_daily_weather, time: %s",
+                datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            )
             raise NotFoundError(
                 f"Daily weather {daily_weather_id} was not found"
             )
@@ -274,6 +322,10 @@ class DailyWeatherService(BaseService):
         if end_date >= today:
             forecast_days = (end_date - today).days + 1
             if forecast_days > 16:
+                logger.error(
+                    "[error] function: _fetch_hourly, time: %s",
+                    datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
+                )
                 raise ValidationError(
                     "Forecast requests are limited to 16 days from today"
                 )
@@ -301,12 +353,20 @@ class DailyWeatherService(BaseService):
 
         frames = [frame for frame in frames if not frame.empty]
         if not frames:
+            logger.error(
+                "[error] function: _fetch_hourly, time: %s",
+                datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            )
             raise UpstreamBadGatewayError(
                 "Weather provider returned no hourly data"
             )
 
         frame = pd.concat(frames, ignore_index=True)
         if "date" not in frame.columns or "temperature_2m" not in frame.columns:
+            logger.error(
+                "[error] function: _fetch_hourly, time: %s",
+                datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            )
             raise UpstreamBadGatewayError(
                 "Weather provider returned an invalid hourly schema"
             )
@@ -318,6 +378,10 @@ class DailyWeatherService(BaseService):
         returned = set(frame["date"].dt.date)
         missing = wanted - returned
         if missing:
+            logger.error(
+                "[error] function: _fetch_hourly, time: %s",
+                datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            )
             raise UpstreamBadGatewayError(
                 "Weather provider did not return data for: "
                 + ", ".join(sorted(str(day) for day in missing))
@@ -338,16 +402,32 @@ class DailyWeatherService(BaseService):
                 end_date.isoformat(),
             )
         except (TimeoutError, requests.exceptions.Timeout) as exc:
+            logger.error(
+                "[error] function: _fetch_historical, time: %s",
+                datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            )
             raise UpstreamTimeoutError(
                 "Weather provider timed out"
             ) from exc
         except (ConnectionError, requests.exceptions.ConnectionError) as exc:
+            logger.error(
+                "[error] function: _fetch_historical, time: %s",
+                datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            )
             raise UpstreamUnavailableError(
                 "Weather provider is unavailable"
             ) from exc
         except ValueError as exc:
+            logger.error(
+                "[error] function: _fetch_historical, time: %s",
+                datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            )
             raise ValidationError(str(exc)) from exc
         except Exception as exc:
+            logger.error(
+                "[error] function: _fetch_historical, time: %s",
+                datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            )
             raise UpstreamBadGatewayError(
                 "Weather provider returned an invalid response"
             ) from exc
@@ -366,16 +446,32 @@ class DailyWeatherService(BaseService):
                 forcast_days=forecast_days,
             )
         except (TimeoutError, requests.exceptions.Timeout) as exc:
+            logger.error(
+                "[error] function: _fetch_forecast, time: %s",
+                datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            )
             raise UpstreamTimeoutError(
                 "Weather provider timed out"
             ) from exc
         except (ConnectionError, requests.exceptions.ConnectionError) as exc:
+            logger.error(
+                "[error] function: _fetch_forecast, time: %s",
+                datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            )
             raise UpstreamUnavailableError(
                 "Weather provider is unavailable"
             ) from exc
         except ValueError as exc:
+            logger.error(
+                "[error] function: _fetch_forecast, time: %s",
+                datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            )
             raise ValidationError(str(exc)) from exc
         except Exception as exc:
+            logger.error(
+                "[error] function: _fetch_forecast, time: %s",
+                datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            )
             raise UpstreamBadGatewayError(
                 "Weather provider returned an invalid response"
             ) from exc

@@ -1,12 +1,16 @@
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import UTC, datetime
 from typing import Any
 
 from sqlalchemy import delete, select
 
+from app.core.logging import get_logger
 from app.models.weather import Weather
 from app.repo.implementations.base import BaseRepository
+
+
+logger = get_logger(__name__)
 
 
 class WeatherRepository(BaseRepository[Weather]):
@@ -15,9 +19,7 @@ class WeatherRepository(BaseRepository[Weather]):
     model = Weather
 
     def create(self, entity: Weather) -> Weather:
-        self.db.add(entity)
-        self.db.flush()
-        return entity
+        return self.add(entity)
 
     def get(self, weather_id: int) -> Weather | None:
         return self.db.get(Weather, weather_id)
@@ -52,7 +54,21 @@ class WeatherRepository(BaseRepository[Weather]):
         return self.db.scalar(stmt)
 
     def delete_for_daily(self, daily_weather_id: int) -> None:
-        self.db.execute(
-            delete(Weather).where(Weather.daily_weather_id == daily_weather_id)
+        try:
+            self.db.execute(
+                delete(Weather).where(
+                    Weather.daily_weather_id == daily_weather_id
+                )
+            )
+            self.db.flush()
+        except Exception:
+            logger.info(
+                "[info] delete failure, time: %s",
+                datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            )
+            raise
+
+        logger.info(
+            "[info] delete success, time: %s",
+            datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
         )
-        self.db.flush()

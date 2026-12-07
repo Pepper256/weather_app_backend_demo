@@ -24,6 +24,13 @@ class Settings(BaseSettings):
 
     youtube_api_key: str
 
+    log_level: str = "INFO"
+    log_to_file: bool = True
+    log_dir: Path = BASE_DIR / "resources" / "logs"
+    log_file: str = "app.log"
+    log_max_bytes: int = 10_485_760
+    log_backup_count: int = 5
+
 
 @lru_cache(maxsize=1)
 def get_settings() -> Settings:

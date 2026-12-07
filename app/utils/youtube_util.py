@@ -1,12 +1,14 @@
 from __future__ import annotations
 
 import math
+from datetime import UTC, datetime
 from numbers import Integral, Real
 from typing import Any, Dict, List
 
 import requests
 
 from app.core import settings
+from app.core.logging import get_logger
 from app.utils.location_util import LocationUtil
 
 
@@ -14,6 +16,8 @@ URL = "https://www.googleapis.com/youtube/v3/search"
 REQUEST_TIMEOUT_SECONDS = 20
 LOCATION_RADIUS = "10km"
 MAX_VIDEOS = 50
+
+logger = get_logger(__name__)
 
 
 class YoutubeUtil:
@@ -31,10 +35,18 @@ class YoutubeUtil:
         cls._validate_max_videos(max_videos)
 
         if not isinstance(location, str) or not location.strip():
+            logger.error(
+                "[error] function: search_youtube_videos, time: %s",
+                datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            )
             raise ValueError("Location cannot be empty")
 
         coordinates = LocationUtil.get_latitude_longitude(location.strip())
         if coordinates is None:
+            logger.error(
+                "[error] function: search_youtube_videos, time: %s",
+                datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            )
             raise ValueError(f"Could not resolve location: {location.strip()}")
 
         latitude, longitude = coordinates
@@ -43,6 +55,7 @@ class YoutubeUtil:
             latitude,
             longitude,
             int(max_videos),
+            function_name="search_youtube_videos",
         )
 
     @classmethod
@@ -63,11 +76,16 @@ class YoutubeUtil:
             float(latitude),
             float(longitude),
             int(max_videos),
+            function_name="search_youtube_videos_by_coords",
         )
 
     @staticmethod
     def _validate_query(query: str) -> None:
         if not isinstance(query, str) or not query.strip():
+            logger.error(
+                "[error] function: _validate_query, time: %s",
+                datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            )
             raise ValueError("Query cannot be empty")
 
     @staticmethod
@@ -77,6 +95,10 @@ class YoutubeUtil:
             or not isinstance(max_videos, Integral)
             or not 1 <= max_videos <= MAX_VIDEOS
         ):
+            logger.error(
+                "[error] function: _validate_max_videos, time: %s",
+                datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            )
             raise ValueError(
                 f"max_videos must be an integer between 1 and {MAX_VIDEOS}"
             )
@@ -89,6 +111,10 @@ class YoutubeUtil:
             or not math.isfinite(latitude)
             or not -90 <= latitude <= 90
         ):
+            logger.error(
+                "[error] function: _validate_coordinates, time: %s",
+                datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            )
             raise ValueError("Invalid latitude")
         if (
             not isinstance(longitude, Real)
@@ -96,6 +122,10 @@ class YoutubeUtil:
             or not math.isfinite(longitude)
             or not -180 <= longitude <= 180
         ):
+            logger.error(
+                "[error] function: _validate_coordinates, time: %s",
+                datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            )
             raise ValueError("Invalid longitude")
 
     @classmethod
@@ -105,9 +135,15 @@ class YoutubeUtil:
         latitude: float,
         longitude: float,
         max_videos: int,
+        function_name: str,
     ) -> List[Dict]:
         api_key = settings.youtube_api_key.strip()
         if not api_key:
+            logger.error(
+                "[error] function: %s, time: %s",
+                function_name,
+                datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            )
             raise RuntimeError("YouTube API key is not configured")
 
         params = {
@@ -128,13 +164,33 @@ class YoutubeUtil:
                 timeout=REQUEST_TIMEOUT_SECONDS,
             )
         except requests.exceptions.Timeout:
+            logger.error(
+                "[error] function: %s, time: %s",
+                function_name,
+                datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            )
             raise TimeoutError("YouTube request timed out") from None
         except requests.exceptions.ConnectionError:
+            logger.error(
+                "[error] function: %s, time: %s",
+                function_name,
+                datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            )
             raise ConnectionError("YouTube service is unavailable") from None
         except requests.exceptions.RequestException:
+            logger.error(
+                "[error] function: %s, time: %s",
+                function_name,
+                datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            )
             raise ConnectionError("YouTube request failed") from None
 
         if response.status_code == 429 or response.status_code >= 500:
+            logger.error(
+                "[error] function: %s, time: %s",
+                function_name,
+                datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            )
             raise ConnectionError(
                 "YouTube service is unavailable "
                 f"(HTTP {response.status_code})"
@@ -143,6 +199,11 @@ class YoutubeUtil:
         try:
             response.raise_for_status()
         except requests.exceptions.HTTPError:
+            logger.error(
+                "[error] function: %s, time: %s",
+                function_name,
+                datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            )
             raise RuntimeError(
                 "YouTube API rejected the request "
                 f"(HTTP {response.status_code})"
@@ -151,13 +212,28 @@ class YoutubeUtil:
         try:
             data = response.json()
         except ValueError:
+            logger.error(
+                "[error] function: %s, time: %s",
+                function_name,
+                datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            )
             raise RuntimeError("YouTube returned invalid JSON") from None
 
         if not isinstance(data, dict):
+            logger.error(
+                "[error] function: %s, time: %s",
+                function_name,
+                datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            )
             raise RuntimeError("YouTube returned an invalid response")
 
         items = data.get("items", [])
         if not isinstance(items, list):
+            logger.error(
+                "[error] function: %s, time: %s",
+                function_name,
+                datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            )
             raise RuntimeError("YouTube returned an invalid items list")
 
         videos = []
@@ -167,6 +243,11 @@ class YoutubeUtil:
                 videos.append(video)
 
         if items and not videos:
+            logger.error(
+                "[error] function: %s, time: %s",
+                function_name,
+                datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            )
             raise RuntimeError("YouTube returned no valid video items")
 
         return videos

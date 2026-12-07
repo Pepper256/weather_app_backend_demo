@@ -1,10 +1,16 @@
 from __future__ import annotations
 
+from datetime import UTC, datetime
+
+from app.core.logging import get_logger
 from app.repo.interfaces.unit_of_work import UnitOfWork
 from app.schema import LocationOutput
 from app.services.base import BaseService
 from app.services.cache_service import CacheService
 from app.services.errors import NotFoundError
+
+
+logger = get_logger(__name__)
 
 
 class LocationService(BaseService):
@@ -34,5 +40,9 @@ class LocationService(BaseService):
         """Return one location or raise a not-found error."""
         location = self.locations.get(location_id)
         if location is None:
+            logger.error(
+                "[error] function: get_location, time: %s",
+                datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            )
             raise NotFoundError(f"Location {location_id} was not found")
         return LocationOutput.model_validate(location)
