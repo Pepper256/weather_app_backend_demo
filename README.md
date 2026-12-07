@@ -132,36 +132,37 @@ As a user, I want to export what I've searched, so I can made detailed plans.
 
 Models:
 
-1. locations
-location_id (primary key)
-address
-latitude
-longitude
-timezone
-postal_code
-create_time
+1. locations\
+location_id (primary key)\
+address\
+latitude\
+longitude\
+timezone\
+postal_code\
+create_time\
 update_time
 
 
-2. daily_weathers
-daily_weather_id (primary key)
-location_id (foreign key)
-date
-highest_temperature
-lowest_temperature
-create_time
-update_time
+2. daily_weathers\
+daily_weather_id (primary key)\
+location_id (foreign key)\
+date\
+highest_temperature\
+lowest_temperature\
+create_time\
+update_time\
 
-3. weathers
-weather_id (primary key)
-daily_weather_id (foreign key)
-name
-temperature
-date_time
-create_time
+3. weathers\
+weather_id (primary key)\
+daily_weather_id (foreign key)\
+name\
+temperature\
+date_time\
+create_time\
 update_time
 
 1 location to multiple daily_weathers
+
 1 daily_weather to multiple weathers
 
 all temperature stored is celsius
@@ -169,41 +170,51 @@ all temperature stored is celsius
 ## Code Structure
 
 main.py: entry point of system
+
 docs/: documents
+
 api/: apis
+
 core/: core settings
+
 models/: database models
+
 schema/: data transfer schema
+
 services/: service implementation
+
 repo/: connect with database
+
 utils/: utility code
+
 tests/: code for testing
 
 
 ## Endpoints
 
-1. locations:
+### 1. locations:
 
-GET /api/v1/locations?query=...   
+GET /api/v1/locations?query=...\
 search for a location given address
-parameters:
+
+#### parameters:
 
 query: location address
 
-GET /api/v1/locations/{location_id}    
+GET /api/v1/locations/{location_id}\
 get 1 location
 
-2. daily weathers:
+### 2. daily weathers:
 
-GET /api/v1/daily-weathers
-    ?location_id=...
-    &start_date=...
-    &end_date=...
-    &limit=100
-    &offset=0
+GET /api/v1/daily-weathers\
+    ?location_id=...\
+    &start_date=...\
+    &end_date=...\
+    &limit=100\
+    &offset=0\
 get daily weathers given information
 
-parameters:
+#### parameters:
 
 location_id: id of location
 
@@ -215,85 +226,80 @@ limit: maximum number of records returned
 
 offset: number of records to skip
 
-GET /api/v1/daily-weathers/{daily_weather_id}
+GET /api/v1/daily-weathers/{daily_weather_id}\
 get 1 daily weather
 
-POST /api/v1/daily-weathers     
-query and create for given location and date 
-body:
-{
-    "location": "Shanghai",
-    "start_date": "2025-05-13",
-    "end_date": "2025-05-15"
+POST /api/v1/daily-weathers     \
+query and create for given location and date \
+body:\
+{\
+    "location": "Shanghai",\
+    "start_date": "2025-05-13",\
+    "end_date": "2025-05-15"\
 }
 
-PATCH /api/v1/daily-weathers/{daily_weather_id}       
+PATCH /api/v1/daily-weathers/{daily_weather_id}\
 update a daily weather record. Only highest_temperature and lowest_temperature can be modified.
 
-body:
-{
-    "highest_temperature": 25.0,
-    "lowest_temperature": 15.0
+body:\
+{\
+    "highest_temperature": 25.0,\
+    "lowest_temperature": 15.0\
 }
 
-DELETE /api/v1/daily-weathers/{daily_weather_id}      
+DELETE /api/v1/daily-weathers/{daily_weather_id}\
 delete a daily weather record
 
-GET /api/v1/daily-weathers/current?location=...&current_time=...    
+GET /api/v1/daily-weathers/current?location=...&current_time=...\
 fetch current weather at the same hour as current_time
 
-parameters:
+#### parameters:
 
 location: location address
 
 current_time: timezone-aware ISO 8601 timestamp, e.g. 2026-12-06T14:00:00+08:00
 
-GET /api/v1/daily-weathers/today?location=...&current_time=...    
+GET /api/v1/daily-weathers/today?location=...&current_time=...\
 fetch today's weather, the same date as current_time
 
-parameters:
+#### parameters:
 
 location: location address
 
 current_time: client current time
 
-3. weathers:
+### 3. weathers:
 
-GET /api/v1/weathers/{weather_id}
+GET /api/v1/weathers/{weather_id}\
 get the weather data given weather id
 
-PATCH /api/v1/weathers/{weather_id}
+PATCH /api/v1/weathers/{weather_id}\
 update the weather data given weather id
 
-body:
-{
-    "name": "Light rain",
-    "temperature": 18.5
+body:\
+{\
+    "name": "Light rain",\
+    "temperature": 18.5\
 }
 
-parameters:
+#### parameters:
 
 name: name of weather, for example: Clear Sky, optional
 
 temperature: temperature of weather in celcius, optional
 
-At least one of name or temperature is required.
-date_time and daily_weather_id cannot be updated.
-Updating weather only modifies the weathers table; daily high/low are not
-recalculated automatically.
+At least one of name or temperature is required.\
+date_time and daily_weather_id cannot be updated.\
 
-DELETE /api/v1/weathers/{weather_id}
+DELETE /api/v1/weathers/{weather_id}\
 delete weather data given id
 
-Deleting weather only modifies the weathers table; daily high/low are not
-recalculated automatically.
+### 4. export:
 
-4. export:
-
-GET /api/v1/exports/daily-weathers?format=...&location_id=...&start_date=...&end_date=...
+GET /api/v1/exports/daily-weathers?format=...&location_id=...&start_date=...&end_date=...\
 export the data in given format, given location, start_date and end_date
 
-parameters:
+#### parameters:
 
 format: format of export, value must be json, csv, markdown, xml or pdf
 
@@ -303,12 +309,12 @@ start_date: starting date of weather
 
 end_date: ending date of weather
 
-5. other:
+### 5. other:
 
-GET /api/v1/youtube/videos?query=...&location=...&max_videos=...   
+GET /api/v1/youtube/videos?query=...&location=...&max_videos=...\
 return the youtube videos based on given location
 
-parameter:
+#### parameter:
 
 query: keyword for searching on YouTube
 
@@ -318,13 +324,13 @@ max_videos: maximum number of video retrieved
 
 ## Status code
 
-200 ok
-201 created
-204 no content
-400 bad request
-404 not found
-422 unprocessable entity
-500 internal server error
-502 bad gateway
-503 service unavaliable
+200 ok\
+201 created\
+204 no content\
+400 bad request\
+404 not found\
+422 unprocessable entity\
+500 internal server error\
+502 bad gateway\
+503 service unavaliable\
 504 gateway timeout
