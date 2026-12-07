@@ -150,7 +150,7 @@ date\
 highest_temperature\
 lowest_temperature\
 create_time\
-update_time\
+update_time
 
 3. weathers\
 weather_id (primary key)\
