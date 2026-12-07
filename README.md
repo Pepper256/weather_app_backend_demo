@@ -279,13 +279,14 @@ temperature: temperature of weather in celcius, optional
 
 At least one of name or temperature is required.
 date_time and daily_weather_id cannot be updated.
-Updating temperature recalculates the parent daily high/low.
+Updating weather only modifies the weathers table; daily high/low are not
+recalculated automatically.
 
 DELETE /api/v1/weathers/{weather_id}
 delete weather data given id
 
-Deleting an hourly record recalculates the parent daily high/low
-when other hourly records remain.
+Deleting weather only modifies the weathers table; daily high/low are not
+recalculated automatically.
 
 4. export:
 

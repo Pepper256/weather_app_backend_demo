@@ -12,6 +12,7 @@ from app.services.errors import (
 )
 from app.services.export_service import ExportResult, ExportService
 from app.services.location_service import LocationService
+from app.services.weather_service import WeatherService
 from app.services.youtube_service import YoutubeService
 
 __all__ = [
@@ -28,5 +29,6 @@ __all__ = [
     "UpstreamTimeoutError",
     "UpstreamUnavailableError",
     "ValidationError",
+    "WeatherService",
     "YoutubeService",
 ]

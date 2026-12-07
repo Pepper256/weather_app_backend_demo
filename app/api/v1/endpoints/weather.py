@@ -2,7 +2,7 @@ from datetime import UTC, datetime
 
 from fastapi import APIRouter, Request, Response, status
 
-from app.api.deps import DailyWeatherServiceDep
+from app.api.deps import WeatherServiceDep
 from app.api.openapi_responses import (
     INTERNAL_ERROR,
     NOT_FOUND,
@@ -24,7 +24,7 @@ logger = get_logger(__name__)
 def get_weather(
     request: Request,
     weather_id: int,
-    service: DailyWeatherServiceDep,
+    service: WeatherServiceDep,
 ) -> WeatherOutput:
     params = ", ".join(
         f"{key}={value}"
@@ -65,7 +65,7 @@ def update_weather(
     request: Request,
     weather_id: int,
     payload: WeatherUpdate,
-    service: DailyWeatherServiceDep,
+    service: WeatherServiceDep,
 ) -> WeatherOutput:
     params = [
         f"{key}={value}" for key, value in request.path_params.items()
@@ -108,7 +108,7 @@ def update_weather(
 def delete_weather(
     request: Request,
     weather_id: int,
-    service: DailyWeatherServiceDep,
+    service: WeatherServiceDep,
 ) -> Response:
     params = ", ".join(
         f"{key}={value}"

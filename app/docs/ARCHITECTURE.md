@@ -20,6 +20,8 @@ LocationService -> dep CacheService -> repo
 
 DailyWeatherService -> dep CacheService -> repo
 
+WeatherService -> repo
+
 ExportService -> repo
 
 YoutubeService -> dep CacheService

@@ -19,7 +19,6 @@ from app.schema import (
     WeatherOutput,
     WeatherQueryInput,
     WeatherQueryOutput,
-    WeatherUpdate,
 )
 from app.services.base import BaseService
 from app.services.cache_service import CacheService
@@ -77,98 +76,6 @@ class DailyWeatherService(BaseService):
                 f"Daily weather {daily_weather_id} was not found"
             )
         return DailyWeatherOutput.model_validate(daily)
-
-    def get_weather(self, weather_id: int) -> WeatherOutput:
-        """Return one hourly weather record."""
-        weather = self.weathers.get(weather_id)
-        if weather is None:
-            logger.error(
-                "[error] function: get_weather, time: %s",
-                datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
-            )
-            raise NotFoundError(f"Weather {weather_id} was not found")
-        return WeatherOutput.model_validate(weather)
-
-    def update_weather(
-        self,
-        weather_id: int,
-        payload: WeatherUpdate,
-    ) -> WeatherOutput:
-        """Correct an hourly weather record and its daily aggregates."""
-        weather = self.weathers.get(weather_id)
-        if weather is None:
-            logger.error(
-                "[error] function: update_weather, time: %s",
-                datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
-            )
-            raise NotFoundError(f"Weather {weather_id} was not found")
-
-        updates = {
-            field: value
-            for field, value in payload.model_dump(exclude_unset=True).items()
-            if value is not None
-        }
-        if not updates:
-            logger.error(
-                "[error] function: update_weather, time: %s",
-                datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
-            )
-            raise ValidationError("No fields were provided for update")
-
-        daily_weather_id = weather.daily_weather_id
-        self.weathers.update(weather, **updates)
-
-        if "temperature" in updates:
-            self._recalculate_daily_temperatures(daily_weather_id)
-
-        updated = self.weathers.get(weather_id)
-        if updated is None:
-            logger.error(
-                "[error] function: update_weather, time: %s",
-                datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
-            )
-            raise NotFoundError(f"Weather {weather_id} was not found")
-        return WeatherOutput.model_validate(updated)
-
-    def delete_weather(self, weather_id: int) -> None:
-        """Delete an hourly weather record and refresh its daily aggregates."""
-        weather = self.weathers.get(weather_id)
-        if weather is None:
-            logger.error(
-                "[error] function: delete_weather, time: %s",
-                datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
-            )
-            raise NotFoundError(f"Weather {weather_id} was not found")
-
-        daily_weather_id = weather.daily_weather_id
-        self.weathers.delete(weather)
-        self._recalculate_daily_temperatures(daily_weather_id)
-
-    def _recalculate_daily_temperatures(
-        self,
-        daily_weather_id: int,
-    ) -> None:
-        """Recompute daily high/low from the remaining hourly records."""
-        hourly = self.weathers.list_for_daily(daily_weather_id)
-        if not hourly:
-            return
-
-        daily = self.daily_weathers.get(daily_weather_id)
-        if daily is None:
-            logger.error(
-                "[error] function: _recalculate_daily_temperatures, time: %s",
-                datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
-            )
-            raise NotFoundError(
-                f"Daily weather {daily_weather_id} was not found"
-            )
-
-        temperatures = [record.temperature for record in hourly]
-        self.daily_weathers.update(
-            daily,
-            highest_temperature=max(temperatures),
-            lowest_temperature=min(temperatures),
-        )
 
     def get_current_weather(
         self,

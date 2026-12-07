@@ -9,6 +9,7 @@ from app.services import (
     DailyWeatherService,
     ExportService,
     LocationService,
+    WeatherService,
     YoutubeService,
 )
 
@@ -37,6 +38,10 @@ def get_youtube_service(uow: UowDep) -> YoutubeService:
     return YoutubeService(uow)
 
 
+def get_weather_service(uow: UowDep) -> WeatherService:
+    return WeatherService(uow)
+
+
 LocationServiceDep = Annotated[LocationService, Depends(get_location_service)]
 DailyWeatherServiceDep = Annotated[
     DailyWeatherService,
@@ -44,3 +49,4 @@ DailyWeatherServiceDep = Annotated[
 ]
 ExportServiceDep = Annotated[ExportService, Depends(get_export_service)]
 YoutubeServiceDep = Annotated[YoutubeService, Depends(get_youtube_service)]
+WeatherServiceDep = Annotated[WeatherService, Depends(get_weather_service)]
