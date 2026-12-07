@@ -3,7 +3,14 @@ from __future__ import annotations
 from datetime import date
 from enum import Enum
 
-from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, model_validator
+from pydantic import (
+    AwareDatetime,
+    BaseModel,
+    ConfigDict,
+    Field,
+    FiniteFloat,
+    model_validator,
+)
 
 
 class WeatherOutput(BaseModel):
@@ -16,6 +23,21 @@ class WeatherOutput(BaseModel):
     name: str
     temperature: float
     date_time: AwareDatetime
+
+
+class WeatherUpdate(BaseModel):
+    """Fields that may be corrected by an API client."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    name: str | None = Field(default=None, min_length=1, max_length=100)
+    temperature: FiniteFloat | None = None
+
+    @model_validator(mode="after")
+    def validate_update(self) -> WeatherUpdate:
+        if self.name is None and self.temperature is None:
+            raise ValueError("at least one field must be provided")
+        return self
 
 
 class WeatherQueryInput(BaseModel):

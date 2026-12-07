@@ -9,6 +9,7 @@ from app.schema.weather import (
     ExportFormat,
     WeatherOutput,
     WeatherQueryInput,
+    WeatherUpdate,
 )
 from app.schema.youtube_video import (
     YoutubeVideoOutput,
@@ -24,6 +25,7 @@ __all__ = [
     "WeatherOutput",
     "WeatherQueryInput",
     "WeatherQueryOutput",
+    "WeatherUpdate",
     "YoutubeVideoOutput",
     "YoutubeVideoQueryOutput",
 ]

@@ -1,6 +1,13 @@
 from fastapi import APIRouter
 
-from app.api.v1.endpoints import daily_weather, exports, health, locations, youtube
+from app.api.v1.endpoints import (
+    daily_weather,
+    exports,
+    health,
+    locations,
+    weather,
+    youtube,
+)
 
 api_router = APIRouter()
 api_router.include_router(health.router, tags=["health"])
@@ -13,6 +20,11 @@ api_router.include_router(
     daily_weather.router,
     prefix="/daily-weathers",
     tags=["daily-weathers"],
+)
+api_router.include_router(
+    weather.router,
+    prefix="/weathers",
+    tags=["weathers"],
 )
 api_router.include_router(
     exports.router,
